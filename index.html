@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Отопление · 6 зон</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0d1117">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Отопление">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="top">
+  <div class="brand">
+    <span class="logo" aria-hidden="true"></span>
+    <div class="brand-text">
+      <h1>Отопление <span class="thin">· 6 зон</span></h1>
+      <p class="sub" id="connText">не подключено</p>
+    </div>
+  </div>
+
+  <div class="top-right">
+    <span class="chip" id="updatedChip" title="Когда последний раз приходило состояние">—</span>
+    <span class="chip alarm hidden" id="alarmChip">ТРЕВОГА</span>
+    <div class="btn-row">
+      <button class="btn" id="allOn" type="button">Все вкл</button>
+      <button class="btn" id="allOff" type="button">Все выкл</button>
+      <button class="btn ghost" id="settingsToggle" type="button" aria-expanded="false">Настройки</button>
+    </div>
+  </div>
+</header>
+
+<section class="settings hidden" id="settings" aria-label="Настройки подключения">
+  <div class="settings-grid">
+    <label class="field wide">
+      <span>WebSocket URL</span>
+      <input id="cfgUrl" type="text" spellcheck="false" placeholder="wss://m1.wqtt.ru:21095/mqtt">
+    </label>
+    <label class="field">
+      <span>Пользователь</span>
+      <input id="cfgUser" type="text" spellcheck="false" autocomplete="username">
+    </label>
+    <label class="field">
+      <span>Пароль</span>
+      <input id="cfgPass" type="password" autocomplete="current-password">
+    </label>
+    <label class="field">
+      <span>Топик состояния</span>
+      <input id="cfgBase" type="text" spellcheck="false" placeholder="heater/dom/state">
+    </label>
+  </div>
+  <div class="settings-actions">
+    <button class="btn primary" id="applyCfg" type="button">Подключиться</button>
+    <button class="btn" id="disconnectBtn" type="button">Отключиться</button>
+    <span class="hint" id="topicHint"></span>
+  </div>
+  <p class="hint">
+    Порт WebSocket у WQTT — <code>21095</code> (TLS), путь <code>/mqtt</code>.
+    Топики <code>/cmd</code> и <code>/alarm</code> выводятся из топика состояния.
+    Пароль хранится только в этом браузере (localStorage).
+  </p>
+</section>
+
+<main>
+  <section class="rooms" id="rooms" aria-label="Комнаты"></section>
+
+  <aside class="side">
+    <section class="card alarms" id="alarmCard">
+      <header class="card-head">
+        <h2>Тревоги</h2>
+        <span class="badge" id="alarmCount">0</span>
+      </header>
+      <div id="alarmNow" class="alarm-now">Тревог нет</div>
+      <details class="alarm-log-wrap">
+        <summary>Журнал событий</summary>
+        <ul class="alarm-log" id="alarmLog"></ul>
+      </details>
+    </section>
+
+    <section class="card status">
+      <header class="card-head"><h2>Канал</h2></header>
+      <dl class="kv">
+        <dt>Брокер</dt><dd id="kvBroker">—</dd>
+        <dt>Топики</dt><dd id="kvTopics">—</dd>
+        <dt>Состояние</dt><dd id="kvState">—</dd>
+        <dt>Тревоги</dt><dd id="kvAlarm">—</dd>
+        <dt>Период</dt><dd id="kvBeat">—</dd>
+      </dl>
+      <p class="hint" id="fwHint"></p>
+      <div class="card-foot">
+        <button class="btn ghost" id="rebootBtn" type="button">Перезагрузить контроллер</button>
+      </div>
+    </section>
+  </aside>
+
+  <section class="card chart-card">
+    <header class="card-head">
+      <h2>Температура</h2>
+      <div class="chart-tools">
+        <div class="seg" id="windowSeg" role="group" aria-label="Окно графика">
+          <button type="button" data-win="3600000" class="on">1 ч</button>
+          <button type="button" data-win="21600000">6 ч</button>
+          <button type="button" data-win="86400000">24 ч</button>
+        </div>
+      </div>
+    </header>
+    <div class="legend" id="legend"></div>
+    <div class="chart-wrap">
+      <canvas id="chart" aria-label="График температур по комнатам"></canvas>
+      <div class="tooltip hidden" id="tooltip"></div>
+    </div>
+  </section>
+</main>
+
+<div class="toast hidden" id="toast" role="status"></div>
+
+<script src="vendor/mqtt.min.js"></script>
+<script src="lib.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
