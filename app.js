@@ -320,6 +320,7 @@
         });
 
         updateRooms();
+        renderGuard();
         updateChannelInfo();
         renderHeader();
         scheduleChart();
@@ -527,6 +528,25 @@
             });
         }
         renderAlarmLog();
+    }
+
+    function renderGuard() {
+        var armed = !!(state.data && state.data.guard);
+        var moving = !!(state.data && state.data.pir);
+
+        ui.guardState.textContent = armed ? 'охрана включена' : 'охрана снята';
+        ui.guardState.classList.toggle('on', armed);
+        ui.guardBtn.textContent = armed ? 'Снять с охраны' : 'На охрану';
+        ui.guardBtn.classList.toggle('primary', !armed);
+
+        ui.motionLine.textContent = moving ? 'движение: есть' : 'движение: нет';
+        ui.motionLine.classList.toggle('on', moving);
+    }
+
+    function cmdGuard(arm) {
+        if (publishCmd({ cmd: arm ? 'arm' : 'disarm' })) {
+            toast(arm ? 'Команда: на охрану' : 'Команда: снять с охраны', 'ok');
+        }
     }
 
     function renderAlarmLog() {
@@ -804,6 +824,10 @@
             disconnect(false);
         });
 
+        ui.guardBtn.addEventListener('click', function () {
+            cmdGuard(!(state.data && state.data.guard));
+        });
+
         ui.allOn.addEventListener('click', function () { cmdAll(true); });
         ui.allOff.addEventListener('click', function () { cmdAll(false); });
         ui.rebootBtn.addEventListener('click', cmdReboot);
@@ -909,6 +933,9 @@
             alarmCard: $('alarmCard'),
             alarmCount: $('alarmCount'),
             alarmNow: $('alarmNow'),
+            guardState: $('guardState'),
+            guardBtn: $('guardBtn'),
+            motionLine: $('motionLine'),
             alarmLog: $('alarmLog'),
             kvBroker: $('kvBroker'),
             kvTopics: $('kvTopics'),
@@ -944,6 +971,7 @@
         bind();
         updateRooms();
         renderAlarms();
+        renderGuard();
         renderHeader();
         updateChannelInfo();
         renderLegend();

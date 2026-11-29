@@ -14,7 +14,8 @@
     var CODE_LABELS = {
         sensor: 'нет датчика',
         overheat: 'перегрев',
-        noheat: 'нет нагрева'
+        noheat: 'нет нагрева',
+        intrusion: 'проникновение'
     };
 
     /* ---------- топики ---------- */
@@ -81,6 +82,8 @@
             sps: sps,
             rel: rel.map(function (v) { return v ? 1 : 0; }),
             man: man ? man.map(function (v) { return v ? 1 : 0; }) : null,
+            pir: obj.pir === 1 || obj.pir === true ? 1 : 0,
+            guard: obj.guard === 1 || obj.guard === true ? 1 : 0,
             at: Date.now()
         };
     }
@@ -145,7 +148,8 @@
             var it = items[i] || {};
             var room = Number(it.room);
             var code = String(it.code || '');
-            if (!(room >= 1 && room <= ROOM_NAMES.length) || !code) {
+            /* room 0 — тревога по всему дому (охрана, проникновение) */
+            if (!(room >= 0 && room <= ROOM_NAMES.length) || !code) {
                 continue;
             }
             out.push({ room: room, code: code, known: Object.prototype.hasOwnProperty.call(CODE_LABELS, code) });
@@ -155,7 +159,9 @@
     }
 
     function alarmText(item) {
-        var name = ROOM_NAMES[(item.room || 0) - 1] || ('комната ' + item.room);
+        var name = item.room === 0
+            ? 'Дом'
+            : (ROOM_NAMES[(item.room || 0) - 1] || ('комната ' + item.room));
         var label = CODE_LABELS[item.code] || item.code;
         return name + ': ' + label;
     }
