@@ -321,6 +321,7 @@
 
         updateRooms();
         renderGuard();
+        renderPower();
         updateChannelInfo();
         renderHeader();
         scheduleChart();
@@ -541,6 +542,47 @@
 
         ui.motionLine.textContent = moving ? 'движение: есть' : 'движение: нет';
         ui.motionLine.classList.toggle('on', moving);
+    }
+
+    function renderPower() {
+        if (!ui.pwrTotal) {
+            return;
+        }
+        var d = state.data;
+        var ok = !!(d && d.ok && d.pz);
+        ui.pzBadge.textContent = ok ? 'есть' : 'нет';
+        ui.pzBadge.classList.toggle('on', ok);
+        ui.phaseRows.innerHTML = '';
+        if (!ok) {
+            ui.pwrTotal.textContent = '—';
+            ui.pwrUnit.textContent = '';
+            ui.pwrEnergy.textContent = '—';
+            return;
+        }
+        var w = d.pwr;
+        if (w >= 1000) {
+            ui.pwrTotal.textContent = (w / 1000).toFixed(2);
+            ui.pwrUnit.textContent = 'кВт';
+        } else {
+            ui.pwrTotal.textContent = String(Math.round(w));
+            ui.pwrUnit.textContent = 'Вт';
+        }
+        ui.pwrEnergy.textContent = (d.kwh / 10).toFixed(1);
+        [['A', d.ua, d.ia, d.pa],
+         ['B', d.ub, d.ib, d.pb],
+         ['C', d.uc, d.ic, d.pc]].forEach(function (p) {
+            var tr = document.createElement('tr');
+            var th = document.createElement('th');
+            th.textContent = p[0];
+            tr.appendChild(th);
+            [(p[1] / 10).toFixed(1), (p[2] / 100).toFixed(2),
+             String(Math.round(p[3]))].forEach(function (txt) {
+                var td = document.createElement('td');
+                td.textContent = txt;
+                tr.appendChild(td);
+            });
+            ui.phaseRows.appendChild(tr);
+        });
     }
 
     function cmdGuard(arm) {
@@ -832,6 +874,15 @@
         ui.allOff.addEventListener('click', function () { cmdAll(false); });
         ui.rebootBtn.addEventListener('click', cmdReboot);
 
+        ui.pzReset.addEventListener('click', function () {
+            if (!window.confirm('Сбросить счётчик энергии на ноль?')) {
+                return;
+            }
+            if (publishCmd({ cmd: 'pzreset' })) {
+                toast('Счётчик сброшен', 'ok');
+            }
+        });
+
         ui.rooms.addEventListener('click', function (ev) {
             var btn = ev.target.closest('button[data-act]');
             if (!btn) { return; }
@@ -944,6 +995,12 @@
             kvBeat: $('kvBeat'),
             fwHint: $('fwHint'),
             rebootBtn: $('rebootBtn'),
+            pzBadge: $('pzBadge'),
+            pwrTotal: $('pwrTotal'),
+            pwrUnit: $('pwrUnit'),
+            pwrEnergy: $('pwrEnergy'),
+            phaseRows: $('phaseRows'),
+            pzReset: $('pzReset'),
             legend: $('legend'),
             chart: $('chart'),
             tooltip: $('tooltip'),
@@ -972,6 +1029,7 @@
         updateRooms();
         renderAlarms();
         renderGuard();
+        renderPower();
         renderHeader();
         updateChannelInfo();
         renderLegend();

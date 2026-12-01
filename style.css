@@ -418,3 +418,29 @@ main {
   .btn-row { width: 100%; }
   .btn-row .btn { flex: 1; }
 }
+
+/* ---------- мощность (PZEM-6L24) ---------- */
+.power .pwr-total {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  padding: 6px 0 2px;
+}
+.power .pwr-total b {
+  font-size: 30px;
+  color: var(--wait);
+  letter-spacing: 0.5px;
+}
+.power .pwr-unit { color: var(--muted); font-size: 14px; }
+.power .pwr-energy { color: var(--muted); font-size: 13px; margin-bottom: 8px; }
+.phases { width: 100%; border-collapse: collapse; font-size: 13px; }
+.phases th, .phases td {
+  text-align: right;
+  padding: 4px 6px;
+  border-bottom: 1px solid var(--line);
+}
+.phases th:first-child, .phases td:first-child {
+  text-align: left;
+  color: var(--muted);
+}
+.phases thead th { color: var(--dim); font-weight: 500; }

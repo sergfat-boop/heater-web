@@ -76,6 +76,9 @@
         }
         var rel = toIntArray(obj.rel, len, 0) || [];
         var man = toIntArray(obj.man, len, null);
+        function num(v) {
+            return typeof v === 'number' && isFinite(v) ? v : 0;
+        }
         return {
             ok: true,
             temps: temps,
@@ -84,6 +87,13 @@
             man: man ? man.map(function (v) { return v ? 1 : 0; }) : null,
             pir: obj.pir === 1 || obj.pir === true ? 1 : 0,
             guard: obj.guard === 1 || obj.guard === true ? 1 : 0,
+            pz: obj.pz === 1 || obj.pz === true ? 1 : 0,
+            pwr: num(obj.pwr),
+            kwh: num(obj.kwh),
+            ua: num(obj.ua), ub: num(obj.ub), uc: num(obj.uc),
+            ia: num(obj.ia), ib: num(obj.ib), ic: num(obj.ic),
+            pa: num(obj.pa), pb: num(obj.pb), pc: num(obj.pc),
+            ea: num(obj.ea), eb: num(obj.eb), ec: num(obj.ec),
             at: Date.now()
         };
     }

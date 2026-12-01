@@ -88,6 +88,22 @@
       </details>
     </section>
 
+    <section class="card power">
+      <header class="card-head">
+        <h2>Мощность</h2>
+        <span class="badge" id="pzBadge">—</span>
+      </header>
+      <div class="pwr-total"><b id="pwrTotal">—</b><span class="pwr-unit" id="pwrUnit">Вт</span></div>
+      <div class="pwr-energy">Энергия: <b id="pwrEnergy">—</b> кВт·ч</div>
+      <table class="phases">
+        <thead><tr><th>Фаза</th><th>U, В</th><th>I, А</th><th>P, Вт</th></tr></thead>
+        <tbody id="phaseRows"></tbody>
+      </table>
+      <div class="card-foot">
+        <button class="btn ghost" id="pzReset" type="button">Сбросить счётчик</button>
+      </div>
+    </section>
+
     <section class="card status">
       <header class="card-head"><h2>Канал</h2></header>
       <dl class="kv">
