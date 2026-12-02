@@ -889,9 +889,11 @@
             cmdGuard(!(state.data && state.data.guard));
         });
 
-        ui.awayBtn.addEventListener('click', function () {
-            cmdAway(!(state.data && state.data.away));
-        });
+        if (ui.awayBtn) {
+            ui.awayBtn.addEventListener('click', function () {
+                cmdAway(!(state.data && state.data.away));
+            });
+        }
 
         ui.allOn.addEventListener('click', function () { cmdAll(true); });
         ui.allOff.addEventListener('click', function () { cmdAll(false); });

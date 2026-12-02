@@ -5,13 +5,13 @@
  * в брокер по WebSocket и в кэш не попадают. Нужен, чтобы страница открывалась
  * с домашнего экрана телефона даже при плохой связи и не мигала при загрузке.
  */
-const CACHE = 'heater-web-v2';
+const CACHE = 'heater-web-v3';
 const ASSETS = [
     './',
     './index.html',
-    './style.css',
-    './lib.js',
-    './app.js',
+    './style.css?v=55',
+    './lib.js?v=55',
+    './app.js?v=55',
     './vendor/mqtt.min.js',
     './manifest.json',
     './icons/icon-192.png',
