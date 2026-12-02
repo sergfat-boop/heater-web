@@ -87,6 +87,7 @@
             man: man ? man.map(function (v) { return v ? 1 : 0; }) : null,
             pir: obj.pir === 1 || obj.pir === true ? 1 : 0,
             guard: obj.guard === 1 || obj.guard === true ? 1 : 0,
+            away: obj.away === 1 || obj.away === true ? 1 : 0,
             pz: obj.pz === 1 || obj.pz === true ? 1 : 0,
             pwr: num(obj.pwr),
             kwh: num(obj.kwh),

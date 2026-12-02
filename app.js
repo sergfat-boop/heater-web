@@ -321,6 +321,7 @@
 
         updateRooms();
         renderGuard();
+        renderAway();
         renderPower();
         updateChannelInfo();
         renderHeader();
@@ -542,6 +543,24 @@
 
         ui.motionLine.textContent = moving ? 'движение: есть' : 'движение: нет';
         ui.motionLine.classList.toggle('on', moving);
+    }
+
+    function renderAway() {
+        var away = !!(state.data && state.data.away);
+        ui.awayState.textContent = away ? 'режим: уехал' : 'дома';
+        ui.awayState.classList.toggle('on', away);
+        ui.awayBtn.textContent = away ? 'Вернулся' : 'Уехал';
+        ui.awayBtn.classList.toggle('primary', !away);
+    }
+
+    function cmdAway(goAway) {
+        if (goAway && !window.confirm(
+                'Включить режим «Уехал»?\nВключённые комнаты перейдут на защиту +5…+8 °C.')) {
+            return;
+        }
+        if (publishCmd({ cmd: goAway ? 'away' : 'home' })) {
+            toast(goAway ? 'Режим «Уехал» включён' : 'С возвращением', 'ok');
+        }
     }
 
     function renderPower() {
@@ -870,6 +889,10 @@
             cmdGuard(!(state.data && state.data.guard));
         });
 
+        ui.awayBtn.addEventListener('click', function () {
+            cmdAway(!(state.data && state.data.away));
+        });
+
         ui.allOn.addEventListener('click', function () { cmdAll(true); });
         ui.allOff.addEventListener('click', function () { cmdAll(false); });
         ui.rebootBtn.addEventListener('click', cmdReboot);
@@ -986,6 +1009,8 @@
             alarmNow: $('alarmNow'),
             guardState: $('guardState'),
             guardBtn: $('guardBtn'),
+            awayState: $('awayState'),
+            awayBtn: $('awayBtn'),
             motionLine: $('motionLine'),
             alarmLog: $('alarmLog'),
             kvBroker: $('kvBroker'),
@@ -1029,6 +1054,7 @@
         updateRooms();
         renderAlarms();
         renderGuard();
+        renderAway();
         renderPower();
         renderHeader();
         updateChannelInfo();
