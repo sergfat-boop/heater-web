@@ -1,6 +1,6 @@
 firmware: heater-zet6
 version: 96
 date: 2026-12-30
-slot_a: size=81328 crc32=091E67FB
-slot_b: size=81328 crc32=2B2924A7
-package: size=162696 sha256=17f940d08a9fcfd6371a35afde781259193ffad4fe1e6aadf5a2eeb873c6e5e7
+slot_a: size=83392 crc32=5B317327
+slot_b: size=83392 crc32=3535B419
+package: size=166824 sha256=3f6eeb8186b7b8cd273be8804434113c9eb40a698217abc1cb6f783445aee0c4
