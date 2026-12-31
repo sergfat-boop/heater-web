@@ -413,6 +413,57 @@
         }
     }
 
+    /* ---------- OTA: прошивка кусками через MQTT ---------- */
+    var OTA_URL = 'https://raw.githubusercontent.com/sergfat-boop/heater-web/main/fw/heater.bin';
+    var OTA_CHUNK = 512;
+    var otaBusy = false;
+
+    function otaSleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+
+    async function cmdOta() {
+        if (otaBusy) return;
+        if (!state.client || state.conn !== 'connected' || !state.topics) {
+            toast('Нет связи с брокером', 'err');
+            return;
+        }
+        if (!window.confirm('Обновить прошивку контроллера? Отопление прервётся на время обновления.')) return;
+        otaBusy = true;
+        var btn = ui.otaBtn;
+        btn.disabled = true;
+        try {
+            btn.textContent = 'Скачиваю файл…';
+            var resp = await fetch(OTA_URL + '?t=' + Date.now());
+            if (!resp.ok) throw new Error('HTTP ' + resp.status);
+            var buf = new Uint8Array(await resp.arrayBuffer());
+            if (buf.length < 40 || buf[0] !== 0x48 || buf[1] !== 0x45) throw new Error('не тот файл');
+            if (!publishCmd({ cmd: 'ota', size: buf.length })) throw new Error('нет связи');
+            toast('Файл ' + buf.length + ' байт. Стираю слот…', 'ok');
+            await otaSleep(12000);
+            for (var off = 0; off < buf.length; off += OTA_CHUNK) {
+                var end = Math.min(off + OTA_CHUNK, buf.length);
+                var part = buf.subarray(off, end);
+                var payload = new Uint8Array(8 + part.length);
+                payload[0] = 0x4F; payload[1] = 0x43; payload[2] = 0x48; payload[3] = 0x31;
+                payload[4] = off & 255; payload[5] = (off >> 8) & 255;
+                payload[6] = (off >> 16) & 255; payload[7] = (off >> 24) & 255;
+                payload.set(part, 8);
+                state.client.publish(state.topics.cmd, payload, { qos: 0, retain: false });
+                btn.textContent = 'Отправка… ' + Math.round(end * 100 / buf.length) + '%';
+                await otaSleep(400);
+            }
+            btn.textContent = 'Отправлено. Ждём перезагрузку…';
+            toast('Прошивка передана, контроллер перезагружается', 'ok');
+            await otaSleep(15000);
+            btn.disabled = false;
+            btn.textContent = 'Обновить прошивку';
+        } catch (e) {
+            toast('OTA: ' + e.message, 'err');
+            btn.disabled = false;
+            btn.textContent = 'Обновить прошивку';
+        }
+        otaBusy = false;
+    }
+
     function cmdReboot() {
         if (!window.confirm('Перезагрузить контроллер? Отопление прервётся на несколько секунд.')) {
             return;
@@ -898,6 +949,7 @@
         ui.allOn.addEventListener('click', function () { cmdAll(true); });
         ui.allOff.addEventListener('click', function () { cmdAll(false); });
         ui.rebootBtn.addEventListener('click', cmdReboot);
+        ui.otaBtn.addEventListener('click', cmdOta);
 
         ui.pzReset.addEventListener('click', function () {
             if (!window.confirm('Сбросить счётчик энергии на ноль?')) {
@@ -1022,6 +1074,7 @@
             kvBeat: $('kvBeat'),
             fwHint: $('fwHint'),
             rebootBtn: $('rebootBtn'),
+            otaBtn: $('otaBtn'),
             pzBadge: $('pzBadge'),
             pwrTotal: $('pwrTotal'),
             pwrUnit: $('pwrUnit'),
